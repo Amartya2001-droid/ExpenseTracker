@@ -130,6 +130,14 @@ final class ExpenseTrackerUITests: XCTestCase {
         let save = app.buttons["saveExportToFiles"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         save.tap()
+        let confirm = app.buttons["Save Unencrypted File"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.otherElements["Browse View (Picker)"].exists)
+        save.tap()
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
         XCTAssertTrue(app.otherElements["Browse View (Picker)"].waitForExistence(timeout: 15))
         // Files provider save/cancel/retrieval requires the documented manual check.
     }
