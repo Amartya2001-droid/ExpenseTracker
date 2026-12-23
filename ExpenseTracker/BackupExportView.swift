@@ -85,6 +85,7 @@ struct LedgerExportPreview: View {
     let export: PreparedLedgerExport
     @Environment(\.dismiss) private var dismiss
     @State private var showingExporter = false
+    @State private var confirmingSensitiveExport = false
     @State private var errorMessage: String?
     @State private var feedback: String?
 
@@ -107,8 +108,14 @@ struct LedgerExportPreview: View {
                     Button("Cancel Preview") { dismiss() }.accessibilityIdentifier("cancelExportPreview")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save to Files") { showingExporter = true }.accessibilityIdentifier("saveExportToFiles")
+                    Button("Save to Files") { confirmingSensitiveExport = true }.accessibilityIdentifier("saveExportToFiles")
                 }
+            }
+            .confirmationDialog("Save unencrypted financial data?", isPresented: $confirmingSensitiveExport, titleVisibility: .visible) {
+                Button("Save Unencrypted File") { showingExporter = true }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("This file contains financial details and account labels. Only choose a private destination you trust.")
             }
             .fileExporter(isPresented: $showingExporter, document: LedgerExportDocument(data: export.data),
                           contentType: export.contentType, defaultFilename: export.filename) { result in
